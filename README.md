@@ -4,7 +4,7 @@
 
 O objetivo do projeto é permitir que gamemodes e filterscripts utilizem recursos do Discord diretamente pelo Pawn, sem precisar implementar manualmente Gateway, HTTP, WebSocket ou tratamento das interações da API do Discord.
 
-> DiscordBridge está atualmente em desenvolvimento. A API pode sofrer alterações durante as versões `0.x.x`.
+> DiscordBridge está atualmente em desenvolvimento. A API pode sofrer alterações durante as versões `0.0.4`.
 
 ---
 

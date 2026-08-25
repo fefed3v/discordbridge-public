@@ -1002,3 +1002,11 @@ A API poderá receber alterações até que o projeto alcance uma versão estáv
 # DiscordBridge
 
 Integração entre **SA-MP, Open.MP, Pawn e Discord** utilizando um plugin desenvolvido em **C++**.
+
+# Observações
+
+O **DiscordBridge** ainda está em desenvolvimento e pode apresentar bugs ou comportamentos inesperados.
+
+Caso encontre algum problema, erro ou bug durante a utilização do plugin, entre em nosso servidor do Discord e faça um relato. Seu feedback é muito importante para nos ajudar a melhorar o projeto.
+
+**Discord:** https://discord.gg/CQHStSU3Nn

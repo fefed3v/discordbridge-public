@@ -7,11 +7,10 @@
 
 enum
 {
-    DBRIDGE_VERSION_MAJOR = 0,
+    DBRIDGE_VERSION_MAJOR = 1,
     DBRIDGE_VERSION_MINOR = 0,
-    DBRIDGE_VERSION_PATCH = 9
+    DBRIDGE_VERSION_PATCH = 0
 };
-
 
 enum DBridge_InteractionType
 {
@@ -118,6 +117,37 @@ enum DBridge_SeparatorSpacing
     DBRIDGE_SEPARATOR_LARGE = 2
 };
 
+enum DBridge_DataState
+{
+    DBRIDGE_DATA_UNKNOWN = -1,
+    DBRIDGE_DATA_FALSE = 0,
+    DBRIDGE_DATA_TRUE = 1
+};
+
+enum DBridge_ComponentType
+{
+    DBRIDGE_COMPONENT_ACTION_ROW = 1,
+    DBRIDGE_COMPONENT_BUTTON = 2,
+    DBRIDGE_COMPONENT_STRING_SELECT = 3,
+    DBRIDGE_COMPONENT_TEXT_INPUT = 4,
+    DBRIDGE_COMPONENT_USER_SELECT = 5,
+    DBRIDGE_COMPONENT_ROLE_SELECT = 6,
+    DBRIDGE_COMPONENT_MENTION_SEL = 7,
+    DBRIDGE_COMPONENT_CHANNEL_SEL = 8,
+    DBRIDGE_COMPONENT_SECTION = 9,
+    DBRIDGE_COMPONENT_TEXT_DISPLAY = 10,
+    DBRIDGE_COMPONENT_THUMBNAIL = 11,
+    DBRIDGE_COMPONENT_MEDIA_GALLERY = 12,
+    DBRIDGE_COMPONENT_FILE = 13,
+    DBRIDGE_COMPONENT_SEPARATOR = 14,
+    DBRIDGE_COMPONENT_CONTAINER = 17,
+    DBRIDGE_COMPONENT_LABEL = 18,
+    DBRIDGE_COMPONENT_FILE_UPLOAD = 19,
+    DBRIDGE_COMPONENT_RADIO_GROUP = 21,
+    DBRIDGE_COMPONENT_CHECKBOX_GRP = 22,
+    DBRIDGE_COMPONENT_CHECKBOX = 23
+};
+
 enum DBridge_Embed
 {
     DBridge_Embed_Invalid = 0
@@ -169,6 +199,9 @@ native DBridge_GetVersionPatch();
 
 native DBridge_Connect(const token[]);
 native DBridge_Disconnect();
+
+native DBridge_SetDebug(bool:enabled);
+native bool:DBridge_IsDebug();
 
 native DBridge_SetStatus(DBridge_Status:status);
 native DBridge_SetActivity(DBridge_ActivityType:type, const name[], const activityState[] = "", const url[] = "");
@@ -260,6 +293,11 @@ native DBridge_KickMember(const guildId[], const userId[], const reason[] = "");
 native DBridge_BanMember(const guildId[], const userId[], deleteMessageSeconds = 0, const reason[] = "");
 native DBridge_UnbanMember(const guildId[], const userId[], const reason[] = "");
 
+native DBridge_SetMemberNick(const guildId[], const userId[], const nickname[]);
+native DBridge_SetBotUsername(const username[]);
+native DBridge_SetBotAvatar(const imageData[]);
+native DBridge_SetBotBanner(const imageData[]);
+
 native DBridge_Command:DBridge_CreateCommand(const name[], const description[]);
 native DBridge_DestroyCommand(DBridge_Command:command);
 native DBridge_CommandAddOption(DBridge_Command:command, DBridge_CommandOptionType:type, const name[], const description[], bool:required = false);
@@ -267,7 +305,7 @@ native DBridge_CommandOption:DBridge_CommandAddOptionEx(DBridge_Command:command,
 native DBridge_CommandAddChoice(DBridge_Command:command, DBridge_CommandOption:option, const name[], const value[]);
 native DBridge_CommandAddNumericChoice(DBridge_Command:command, DBridge_CommandOption:option, const name[], const value[]);
 native DBridge_CommandSetAutocomplete(DBridge_Command:command, DBridge_CommandOption:option, bool:enabled = true);
-native DBridge_CommandSetNumberRange(DBridge_Command:command, DBridge_CommandOption:option, minValue, maxValue);
+native DBridge_CommandSetNumberRange(DBridge_Command:command, DBridge_CommandOption:option, Float:minValue, Float:maxValue);
 native DBridge_CommandSetStringLength(DBridge_Command:command, DBridge_CommandOption:option, minLength, maxLength);
 native DBridge_CommandAddChannelType(DBridge_Command:command, DBridge_CommandOption:option, DBridge_ChannelType:channelType);
 native DBridge_CommandSetPermissions(DBridge_Command:command, const permissions[]);
@@ -360,36 +398,39 @@ native DBridge_GetMemberRoleCount(const guildId[], const userId[]);
 native DBridge_GetMemberRole(const guildId[], const userId[], index, output[], size);
 native DBridge_MemberHasRole(const guildId[], const userId[], const roleId[]);
 
+native DBridge_IsMemberBot(const guildId[], const userId[]);
+native DBridge_IsGuildMember(const guildId[], const userId[]);
+native DBridge_IsMemberPending(const guildId[], const userId[]);
+native DBridge_IsMemberMuted(const guildId[], const userId[]);
+native DBridge_IsMemberDeaf(const guildId[], const userId[]);
+native DBridge_GetMemberTimeout(const guildId[], const userId[], output[], size);
+native DBridge_GetMemberPremium(const guildId[], const userId[], output[], size);
+native DBridge_IsGuildOwner(const guildId[], const userId[]);
+
+native DBridge_DataState:DBridge_GetMemberBotState(const guildId[], const userId[]);
+native DBridge_DataState:DBridge_GetMemberPendingState(const guildId[], const userId[]);
+native DBridge_DataState:DBridge_GetMemberMutedState(const guildId[], const userId[]);
+native DBridge_DataState:DBridge_GetMemberDeafState(const guildId[], const userId[]);
+
+native bool:DBridge_IsMemberCached(const guildId[], const userId[]);
+
 native DBridge_GetUserName(const userId[], output[], size);
 native DBridge_GetUserGlobal(const userId[], output[], size);
 native DBridge_GetUserGlobalName(const userId[], output[], size);
 native DBridge_GetUserAvatar(const userId[], output[], size);
 native DBridge_GetUserAvatarUrl(const userId[], output[], size);
-native DBridge_IsUserBot(const userId[]);
+native DBridge_GetUserBanner(const userId[], output[], size);
+native DBridge_GetUserBannerUrl(const userId[], output[], size);
+native DBridge_GetUserFlags(const userId[]);
 
-enum DBridge_ComponentType
-{
-    DBRIDGE_COMPONENT_ACTION_ROW = 1,
-    DBRIDGE_COMPONENT_BUTTON = 2,
-    DBRIDGE_COMPONENT_STRING_SELECT = 3,
-    DBRIDGE_COMPONENT_TEXT_INPUT = 4,
-    DBRIDGE_COMPONENT_USER_SELECT = 5,
-    DBRIDGE_COMPONENT_ROLE_SELECT = 6,
-    DBRIDGE_COMPONENT_MENTION_SEL = 7,
-    DBRIDGE_COMPONENT_CHANNEL_SEL = 8,
-    DBRIDGE_COMPONENT_SECTION = 9,
-    DBRIDGE_COMPONENT_TEXT_DISPLAY = 10,
-    DBRIDGE_COMPONENT_THUMBNAIL = 11,
-    DBRIDGE_COMPONENT_MEDIA_GALLERY = 12,
-    DBRIDGE_COMPONENT_FILE = 13,
-    DBRIDGE_COMPONENT_SEPARATOR = 14,
-    DBRIDGE_COMPONENT_CONTAINER = 17,
-    DBRIDGE_COMPONENT_LABEL = 18,
-    DBRIDGE_COMPONENT_FILE_UPLOAD = 19,
-    DBRIDGE_COMPONENT_RADIO_GROUP = 21,
-    DBRIDGE_COMPONENT_CHECKBOX_GRP = 22,
-    DBRIDGE_COMPONENT_CHECKBOX = 23
-};
+native DBridge_IsUserBot(const userId[]);
+native DBridge_IsUserSystem(const userId[]);
+native DBridge_IsCurrentBot(const userId[]);
+
+native DBridge_DataState:DBridge_GetUserBotState(const userId[]);
+native DBridge_DataState:DBridge_GetUserSystemState(const userId[]);
+
+native bool:DBridge_IsUserCached(const userId[]);
 
 native DBridge_CreateComponent(DBridge_ComponentType:type);
 native DBridge_DestroyComponent(component);
@@ -418,9 +459,13 @@ native DBridge_ComponentAddChanType(component, DBridge_ChannelType:type);
 native DBridge_ComponentAdd(parent, child);
 native DBridge_ComponentAccessory(section, child);
 native DBridge_SendComponent(const channelId[], component);
+
 native DBridge_GetDroppedEvents();
 native DBridge_GetDroppedRequests();
 native DBridge_GetProcessedEvents();
+native DBridge_GetRateLimits();
+native DBridge_GetReconnects();
+native DBridge_GetHttpErrors();
 
 forward DBridge_OnReady();
 
@@ -454,6 +499,9 @@ forward DBridge_OnMemberKicked(bool:success, const guildId[], const userId[]);
 forward DBridge_OnMemberBanned(bool:success, const guildId[], const userId[]);
 forward DBridge_OnMemberUnbanned(bool:success, const guildId[], const userId[]);
 
+forward DBridge_OnMemberNickSet(bool:success, const guildId[], const userId[]);
+forward DBridge_OnBotProfileSet(bool:success, const field[]);
+
 forward DBridge_OnCommandsDeployed(bool:success, const guildId[]);
 forward DBridge_OnSlashCommand(const commandName[], const userId[], const guildId[], const channelId[], const interactionId[], const interactionToken[]);
 forward DBridge_OnAutocomplete(const commandName[], const userId[], const guildId[], const channelId[], const interactionId[], const interactionToken[]);
@@ -466,4 +514,5 @@ forward DBridge_OnChannelFetched(bool:success, const channelId[]);
 forward DBridge_OnRoleFetched(bool:success, const guildId[], const roleId[]);
 forward DBridge_OnMemberFetched(bool:success, const guildId[], const userId[]);
 forward DBridge_OnUserFetched(bool:success, const userId[]);
+
 forward DBridge_OnInteraction(DBridge_InteractionType:type, const userId[], const guildId[], const channelId[], const key[], const interactionId[], const interactionToken[]);
